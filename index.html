@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Análisis Clouder Nuevos — Abril · Mayo · Junio 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+  :root {
+    --bg:#f0f0f3;--surface:#ffffff;--surface2:#e8e8ed;--border:#d4d4de;
+    --accent:#7c3aed;--accent2:#a855f7;--warn:#dc2626;--yellow:#7c3aed;
+    --text:#1a1a2e;--muted:#6b6b8a;
+    --abril:#7c3aed;--mayo:#a855f7;--junio:#6b6b8a;
+    --r1:#7c3aed;--r2:#a855f7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:14px;line-height:1.6}
+  header{border-bottom:1px solid var(--border);padding:28px 40px 24px;display:flex;justify-content:space-between;align-items:flex-end}
+  .header-left .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+  header h1{font-size:22px;font-weight:600;letter-spacing:-.02em}
+  .header-right{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);text-align:right;line-height:1.8}
+  nav.tabs{display:flex;gap:2px;padding:0 40px;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:100}
+  nav.tabs button{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);cursor:pointer;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:500;padding:14px 18px 12px;transition:color .15s,border-color .15s}
+  nav.tabs button:hover{color:var(--text)}
+  nav.tabs button.active{color:var(--accent);border-bottom-color:var(--accent)}
+  main{padding:32px 40px 60px;max-width:1300px}
+  .tab-panel{display:none}.tab-panel.active{display:block}
+  .kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:28px}
+  .kpi-card{background:var(--surface);padding:18px 20px}
+  .kpi-label{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+  .kpi-value{font-size:26px;font-weight:600;letter-spacing:-.03em}
+  .kpi-value.accent{color:var(--accent)}.kpi-value.accent2{color:var(--accent2)}.kpi-value.warn{color:var(--warn)}.kpi-value.yellow{color:var(--yellow)}
+  .kpi-sub{font-size:11px;color:var(--muted);margin-top:3px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:18px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px 22px}
+  .card-title{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+  .card canvas{max-height:230px}
+  .section-title{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+  .section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+  .insight-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin-bottom:26px}
+  .insight-box{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:14px 16px}
+  .insight-box.warn{border-left-color:var(--warn)}.insight-box.info{border-left-color:var(--accent2)}.insight-box.yellow{border-left-color:#c4b5fd}
+  .insight-box h4{font-size:12px;font-weight:600;margin-bottom:5px}
+  .insight-box p{font-size:12px;color:var(--muted);line-height:1.6}
+  .insight-box strong{color:var(--text)}
+  .mes-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600}
+  .mes-badge.abril{background:rgba(124,58,237,.12);color:#7c3aed}
+  .mes-badge.mayo{background:rgba(168,85,247,.12);color:#a855f7}
+  .mes-badge.junio{background:rgba(107,107,138,.12);color:#6b6b8a}
+  .pill{display:inline-block;padding:2px 8px;border-radius:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600}
+  .pill.r1{background:rgba(124,58,237,.12);color:#7c3aed}.pill.r2{background:rgba(168,85,247,.12);color:#a855f7}
+  .compare-table{width:100%;border-collapse:collapse;margin-bottom:22px}
+  .compare-table th{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;text-align:left;padding:10px 14px;border-bottom:1px solid var(--border)}
+  .compare-table td{padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px}
+  .compare-table tr:last-child td{border-bottom:none}
+  .compare-table tr:hover td{background:var(--surface2)}
+  .delta-up{color:var(--accent)}.delta-dn{color:var(--warn)}.delta-neu{color:var(--muted)}
+  .filter-row{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+  .filter-row label{font-size:12px;color:var(--muted)}
+  .filter-row select{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:5px 9px;font-size:12px;font-family:inherit;cursor:pointer}
+  .search-input{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:7px 12px;font-size:13px;font-family:inherit;width:240px;outline:none}
+  .search-input:focus{border-color:var(--accent2)}
+  .search-input::placeholder{color:var(--muted)}
+  .clouder-table-wrap{overflow-x:auto}
+  .clouder-table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .clouder-table th{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;text-align:left;padding:9px 12px;border-bottom:1px solid var(--border);cursor:pointer;user-select:none;white-space:nowrap}
+  .clouder-table th:hover{color:var(--text)}
+  .clouder-table td{padding:8px 12px;border-bottom:1px solid rgba(42,50,68,.5);white-space:nowrap}
+  .clouder-table tr:hover td{background:var(--surface2)}
+  .sl-bar{display:flex;align-items:center;gap:7px}
+  .sl-bar-bg{flex:1;height:4px;background:var(--border);border-radius:2px;min-width:50px}
+  .sl-bar-fill{height:4px;border-radius:2px;background:#7c3aed}
+  .sl-bar-fill.warn{background:#dc2626}
+  .badge-num{display:inline-block;width:17px;height:17px;border-radius:50%;text-align:center;line-height:17px;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600}
+  .badge-num.r1{background:rgba(124,58,237,.15);color:#7c3aed}.badge-num.r2{background:rgba(168,85,247,.15);color:#a855f7}
+  footer{padding:18px 40px;border-top:1px solid var(--border);font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);display:flex;justify-content:space-between}
+  .trend-arrow{font-size:11px}
+  @media(max-width:900px){.grid-2,.grid-3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-left">
+    <div class="eyebrow">Operaciones · Same Day · Chile · Q2 2026</div>
+    <h1>Análisis Clouder Nuevos — Abril · Mayo · Junio 2026</h1>
+  </div>
+  <div class="header-right">
+    <div>276 rutas · 227 clouders únicos</div>
+    <div>Máximo 2 rutas por clouder · 3 meses</div>
+    <div>Fuente: FG10 · Corte 10/06/2026</div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="active" onclick="switchTab('resumen',this)">Resumen Q2</button>
+  <button onclick="switchTab('tendencia',this)">Tendencia Mensual</button>
+  <button onclick="switchTab('comparativa',this)">R1 vs R2</button>
+  <button onclick="switchTab('sl',this)">Service Level</button>
+  <button onclick="switchTab('detalle',this)">Detalle Clouders</button>
+</nav>
+
+<main>
+
+<!-- ===== RESUMEN ===== -->
+<div id="tab-resumen" class="tab-panel active">
+  <div class="kpi-strip">
+    <div class="kpi-card"><div class="kpi-label">Total Rutas Q2</div><div class="kpi-value accent2">276</div><div class="kpi-sub">Abr+May+Jun</div></div>
+    <div class="kpi-card"><div class="kpi-label">Clouders Únicos</div><div class="kpi-value accent">227</div><div class="kpi-sub">85+92+50 por mes</div></div>
+    <div class="kpi-card"><div class="kpi-label">Rutas con 2ª ruta</div><div class="kpi-value">68</div><div class="kpi-sub">25% del total</div></div>
+    <div class="kpi-card"><div class="kpi-label">Pedidos prom R1</div><div class="kpi-value accent2">17.0</div><div class="kpi-sub">promedio Q2</div></div>
+    <div class="kpi-card"><div class="kpi-label">Pedidos prom R2</div><div class="kpi-value accent">22.5</div><div class="kpi-sub"><span class="delta-up">+32%</span> vs R1</div></div>
+    <div class="kpi-card"><div class="kpi-label">SL prom R1</div><div class="kpi-value">97.7%</div><div class="kpi-sub">promedio Q2</div></div>
+    <div class="kpi-card"><div class="kpi-label">SL prom R2</div><div class="kpi-value accent">99.6%</div><div class="kpi-sub"><span class="delta-up">+1.9pp</span> vs R1</div></div>
+    <div class="kpi-card"><div class="kpi-label">Rutas SL&lt;100%</div><div class="kpi-value warn">25</div><div class="kpi-sub">9.1% del total</div></div>
+  </div>
+
+  <div class="insight-grid">
+    <div class="insight-box">
+      <h4>📈 R2 supera a R1 los 3 meses</h4>
+      <p>En Abril, Mayo y Junio la Ruta 2 tiene consistentemente <strong>más pedidos promedio y mejor SL</strong> que la Ruta 1. El patrón es estable: la 2ª ruta no degrada la operación.</p>
+    </div>
+    <div class="insight-box warn">
+      <h4>⚠️ SL deteriora en Mayo y Junio</h4>
+      <p>Las rutas con SL&lt;100% pasaron de <strong>3 en Abril</strong> a <strong>10 en Mayo</strong> y <strong>12 en Junio</strong>. Esto merece revisión antes de ampliar el cap — puede ser un efecto de onboarding más acelerado.</p>
+    </div>
+    <div class="insight-box info">
+      <h4>📦 P90 R2 sostiene +40 pedidos</h4>
+      <p>El percentil 90 de Ruta 2 es <strong>47 pedidos en Abril</strong> y <strong>47 en Junio</strong>. Incluso en Mayo (35), el p90 de R2 supera el promedio de R1. El cap propuesto de 40–45 está respaldado.</p>
+    </div>
+    <div class="insight-box yellow">
+      <h4>🔄 Volumen crece en Mayo, baja en Junio</h4>
+      <p>Mayo tuvo el mayor volumen (<strong>114 rutas, 92 clouders</strong>). Junio muestra solo 59 rutas, probablemente por el corte de datos a mitad de mes. Los promedios de Junio deben leerse con ese sesgo.</p>
+    </div>
+  </div>
+
+  <div class="section-title">Resumen por mes</div>
+  <table class="compare-table">
+    <thead><tr><th>Mes</th><th>Rutas</th><th>Clouders</th><th>R2 (%)</th><th>Ped prom R1</th><th>Ped prom R2</th><th>SL prom R1</th><th>SL prom R2</th><th>P90 R2</th><th>SL&lt;100%</th></tr></thead>
+    <tbody>
+      <tr><td><span class="mes-badge abril">Abril</span></td><td>103</td><td>85</td><td>23%</td><td>19.2</td><td>27.1</td><td>98.7%</td><td>99.9%</td><td>47</td><td class="delta-up">3</td></tr>
+      <tr><td><span class="mes-badge mayo">Mayo</span></td><td>114</td><td>92</td><td>27%</td><td>14.4</td><td>18.3</td><td>97.3%</td><td>99.5%</td><td>35</td><td class="delta-dn">10</td></tr>
+      <tr><td><span class="mes-badge junio">Junio</span></td><td>59</td><td>50</td><td>22%</td><td>17.5</td><td>20.5</td><td>96.5%</td><td>99.4%</td><td>47</td><td class="delta-dn">12</td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Pedidos promedio por mes y ruta</div>
+      <canvas id="avgPedidosChart"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Service Level promedio por mes y ruta</div>
+      <canvas id="avgSLChart"></canvas>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Volumen de rutas por mes</div>
+      <canvas id="volumenChart"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Porcentaje clouders con 2ª ruta</div>
+      <canvas id="r2PctChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TENDENCIA ===== -->
+<div id="tab-tendencia" class="tab-panel">
+  <div class="section-title">Evolución de pedidos — percentiles mes a mes</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Percentiles pedidos Ruta 1 — evolución</div>
+      <canvas id="percR1Chart"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Percentiles pedidos Ruta 2 — evolución</div>
+      <canvas id="percR2Chart"></canvas>
+    </div>
+  </div>
+  <div class="section-title">KM y Collects por mes</div>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title">KM promedio por mes</div>
+      <canvas id="kmMesChart"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Collects warecloud prom. por mes</div>
+      <canvas id="collectsMesChart"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Rutas con SL &lt; 100% por mes</div>
+      <canvas id="slBajaMesChart"></canvas>
+    </div>
+  </div>
+
+  <div class="section-title">Tabla de tendencia — métricas clave</div>
+  <table class="compare-table">
+    <thead><tr><th>Métrica</th><th><span class="mes-badge abril">Abril</span></th><th><span class="mes-badge mayo">Mayo</span></th><th><span class="mes-badge junio">Junio</span></th><th>Tendencia</th></tr></thead>
+    <tbody>
+      <tr><td>Rutas totales</td><td>103</td><td>114</td><td>59*</td><td class="delta-up">▲ crecimiento</td></tr>
+      <tr><td>Clouders únicos</td><td>85</td><td>92</td><td>50*</td><td>—</td></tr>
+      <tr><td>Pedidos prom R1</td><td>19.2</td><td>14.4</td><td>17.5</td><td class="delta-dn">▼ Mayo baja</td></tr>
+      <tr><td>Pedidos prom R2</td><td>27.1</td><td>18.3</td><td>20.5</td><td class="delta-dn">▼ Mayo baja</td></tr>
+      <tr><td>SL prom R1</td><td>98.7%</td><td>97.3%</td><td>96.5%</td><td class="delta-dn">▼ deterioro</td></tr>
+      <tr><td>SL prom R2</td><td>99.9%</td><td>99.5%</td><td>99.4%</td><td class="delta-dn">▼ leve</td></tr>
+      <tr><td>KM prom R1</td><td>47.8</td><td>44.5</td><td>34.8</td><td class="delta-dn">▼ rutas más cortas</td></tr>
+      <tr><td>KM prom R2</td><td>53.8</td><td>44.7</td><td>37.8</td><td class="delta-dn">▼ rutas más cortas</td></tr>
+      <tr><td>P90 pedidos R2</td><td>47</td><td>35</td><td>47</td><td class="delta-neu">→ estable extremo</td></tr>
+      <tr><td>Rutas SL &lt;100%</td><td>3</td><td>10</td><td>12</td><td class="delta-dn">▼ crítico</td></tr>
+    </tbody>
+  </table>
+  <div style="font-size:11px;color:var(--muted);margin-top:-14px;margin-bottom:20px">* Junio con corte al 10/06/2026 — datos parciales del mes</div>
+</div>
+
+<!-- ===== R1 VS R2 ===== -->
+<div id="tab-comparativa" class="tab-panel">
+  <div class="filter-row">
+    <label>Filtrar por mes:</label>
+    <select id="mesFilterComp" onchange="updateCompChart()">
+      <option value="all">Todos los meses</option>
+      <option value="Abril">Abril</option>
+      <option value="Mayo">Mayo</option>
+      <option value="Junio">Junio</option>
+    </select>
+  </div>
+  <div class="section-title">Comparativa R1 vs R2</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Distribución de pedidos R1 vs R2</div>
+      <canvas id="histCompChart"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Percentiles pedidos R1 vs R2</div>
+      <canvas id="percCompChart"></canvas>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">KM promedio R1 vs R2 por mes</div>
+      <canvas id="kmCompChart"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Scatter — KM vs Pedidos (todos los meses)</div>
+      <canvas id="scatterCompChart" style="max-height:220px"></canvas>
+    </div>
+  </div>
+  <div class="section-title">Propuesta de cap de pedidos</div>
+  <div class="card">
+    <div class="card-title">Benchmarks vs cap propuesto</div>
+    <canvas id="capCompChart" style="max-height:190px"></canvas>
+    <div style="margin-top:14px;font-size:12px;color:var(--muted);line-height:1.8">
+      El p90 de Ruta 2 es <strong style="color:var(--text)">47 pedidos en Abril y Junio</strong> (35 en Mayo — mes con mayor volumen de nuevos). 
+      El SL promedio de R2 es <strong style="color:var(--accent)">99.6%</strong> en el trimestre. 
+      Propuesta conservadora: cap R1 → <strong style="color:var(--accent2)">35 pedidos</strong>, cap R2 → <strong style="color:var(--accent)">45 pedidos</strong>.
+    </div>
+  </div>
+</div>
+
+<!-- ===== SERVICE LEVEL ===== -->
+<div id="tab-sl" class="tab-panel">
+  <div class="section-title">Rutas con SL &lt; 100% — detalle completo</div>
+  <div class="kpi-strip" style="margin-bottom:22px">
+    <div class="kpi-card"><div class="kpi-label">SL&lt;100% Abril</div><div class="kpi-value accent">3</div><div class="kpi-sub">2.9% de 103</div></div>
+    <div class="kpi-card"><div class="kpi-label">SL&lt;100% Mayo</div><div class="kpi-value warn">10</div><div class="kpi-sub">8.8% de 114</div></div>
+    <div class="kpi-card"><div class="kpi-label">SL&lt;100% Junio</div><div class="kpi-value warn">12</div><div class="kpi-sub">20.3% de 59</div></div>
+    <div class="kpi-card"><div class="kpi-label">SL=0% (críticos)</div><div class="kpi-value warn">2</div><div class="kpi-sub">diegomeza, yoselylopez</div></div>
+    <div class="kpi-card"><div class="kpi-label">SL prom R1 Q2</div><div class="kpi-value">97.7%</div><div class="kpi-sub">bajando mes a mes</div></div>
+    <div class="kpi-card"><div class="kpi-label">SL prom R2 Q2</div><div class="kpi-value accent">99.6%</div><div class="kpi-sub">estable y alto</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Distribución SL — todos los meses</div>
+      <canvas id="slDistChart"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Rutas con SL &lt; 100% por ruta y mes</div>
+      <canvas id="slMesRutaChart"></canvas>
+    </div>
+  </div>
+
+  <div class="section-title">Casos SL &lt; 100% — todos los meses</div>
+  <div class="clouder-table-wrap">
+    <table class="clouder-table">
+      <thead><tr><th>Mes</th><th>Clouder</th><th>Ruta</th><th>Pedidos</th><th>Service Level</th><th>KM</th><th>Collects</th></tr></thead>
+      <tbody id="slTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== DETALLE ===== -->
+<div id="tab-detalle" class="tab-panel">
+  <div class="filter-row">
+    <input type="text" class="search-input" id="cloudSearch" placeholder="Buscar clouder..." oninput="filterTable()">
+    <label style="margin-left:10px">Mes:</label>
+    <select id="mesFilter" onchange="filterTable()">
+      <option value="all">Todos</option><option value="Abril">Abril</option><option value="Mayo">Mayo</option><option value="Junio">Junio</option>
+    </select>
+    <label style="margin-left:10px">Ruta:</label>
+    <select id="rutaFilter" onchange="filterTable()">
+      <option value="all">Todas</option><option value="1">Ruta 1</option><option value="2">Ruta 2</option>
+    </select>
+    <label style="margin-left:10px">SL:</label>
+    <select id="slFilter" onchange="filterTable()">
+      <option value="all">Todos</option><option value="100">SL = 100%</option><option value="less">SL &lt; 100%</option>
+    </select>
+    <span id="rowCount" style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted)"></span>
+  </div>
+  <div class="clouder-table-wrap">
+    <table class="clouder-table" id="cloudTable">
+      <thead><tr>
+        <th onclick="sortTable('mes')">Mes ↕</th>
+        <th onclick="sortTable('id_clouder')">Clouder ↕</th>
+        <th onclick="sortTable('numero_de_ruta')">Ruta ↕</th>
+        <th onclick="sortTable('cantidad_pedidos')">Pedidos ↕</th>
+        <th onclick="sortTable('service_level_ruta')">Service Level ↕</th>
+        <th onclick="sortTable('kilometros_ruta')">KM ↕</th>
+        <th onclick="sortTable('cantidad_collects_warecloud')">Collects ↕</th>
+      </tr></thead>
+      <tbody id="cloudTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+</main>
+<footer>
+  <span>Análisis Clouder Nuevos · FG10 · Q2 2026 · Same Day · CL</span>
+  <span>Dashboard 3 meses · Para embed Notion vía GitHub Pages</span>
+</footer>
+
+<script>
+const RAW = [{"mes": "Abril", "id_clouder": "adrianaorta", "numero_de_ruta": 1, "kilometros_ruta": 31.98, "cantidad_pedidos": 35, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "adrianfernandez", "numero_de_ruta": 1, "kilometros_ruta": 45.0, "cantidad_pedidos": 36, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "alexisarenas", "numero_de_ruta": 2, "kilometros_ruta": 90.17, "cantidad_pedidos": 27, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "angelbruces", "numero_de_ruta": 1, "kilometros_ruta": 79.49, "cantidad_pedidos": 24, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "angelbruces", "numero_de_ruta": 2, "kilometros_ruta": 36.45, "cantidad_pedidos": 23, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 4}, {"mes": "Abril", "id_clouder": "ansoniredondo", "numero_de_ruta": 1, "kilometros_ruta": 23.68, "cantidad_pedidos": 7, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "barbaraboudon", "numero_de_ruta": 1, "kilometros_ruta": 29.33, "cantidad_pedidos": 13, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "barbararios", "numero_de_ruta": 1, "kilometros_ruta": 53.7, "cantidad_pedidos": 26, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "bastiancarmona", "numero_de_ruta": 1, "kilometros_ruta": 46.13, "cantidad_pedidos": 22, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Abril", "id_clouder": "bastianvidal", "numero_de_ruta": 1, "kilometros_ruta": 40.1, "cantidad_pedidos": 26, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Abril", "id_clouder": "bastianvidal", "numero_de_ruta": 2, "kilometros_ruta": 79.91, "cantidad_pedidos": 24, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 5}, {"mes": "Abril", "id_clouder": "camilabarroso", "numero_de_ruta": 1, "kilometros_ruta": 49.98, "cantidad_pedidos": 26, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "camilagonzalez1", "numero_de_ruta": 1, "kilometros_ruta": 43.63, "cantidad_pedidos": 23, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "carlosurrutia", "numero_de_ruta": 1, "kilometros_ruta": 49.16, "cantidad_pedidos": 10, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Abril", "id_clouder": "carolinareal", "numero_de_ruta": 1, "kilometros_ruta": 76.37, "cantidad_pedidos": 11, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Abril", "id_clouder": "claudiomartinez", "numero_de_ruta": 1, "kilometros_ruta": 22.16, "cantidad_pedidos": 9, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "constanzaguerra", "numero_de_ruta": 1, "kilometros_ruta": 36.57, "cantidad_pedidos": 14, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 5}, {"mes": "Abril", "id_clouder": "danielalopez", "numero_de_ruta": 1, "kilometros_ruta": 21.83, "cantidad_pedidos": 22, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "danielaramirez", "numero_de_ruta": 1, "kilometros_ruta": 49.64, "cantidad_pedidos": 27, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "davidallendes", "numero_de_ruta": 1, "kilometros_ruta": 59.56, "cantidad_pedidos": 8, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "davidallendes", "numero_de_ruta": 2, "kilometros_ruta": 78.31, "cantidad_pedidos": 23, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Abril", "id_clouder": "diegomeza", "numero_de_ruta": 1, "kilometros_ruta": 68.78, "cantidad_pedidos": 36, "service_level_ruta": 0.0, "cantidad_collects_warecloud": 5}, {"mes": "Abril", "id_clouder": "diegooramas", "numero_de_ruta": 1, "kilometros_ruta": 33.69, "cantidad_pedidos": 24, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "diegoquintulem", "numero_de_ruta": 1, "kilometros_ruta": 29.57, "cantidad_pedidos": 12, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "diegotoro1", "numero_de_ruta": 1, "kilometros_ruta": 59.2, "cantidad_pedidos": 28, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "dylanisamit", "numero_de_ruta": 1, "kilometros_ruta": 37.54, "cantidad_pedidos": 30, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "dylanisamit", "numero_de_ruta": 2, "kilometros_ruta": 42.54, "cantidad_pedidos": 33, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Abril", "id_clouder": "edwingestebannavarretegrandon", "numero_de_ruta": 1, "kilometros_ruta": 54.72, "cantidad_pedidos": 3, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "emmanuelchatelier", "numero_de_ruta": 2, "kilometros_ruta": 17.33, "cantidad_pedidos": 3, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "engerhernandez", "numero_de_ruta": 1, "kilometros_ruta": 70.83, "cantidad_pedidos": 25, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 5}, {"mes": "Abril", "id_clouder": "estebanquezada", "numero_de_ruta": 1, "kilometros_ruta": 82.48, "cantidad_pedidos": 9, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Abril", "id_clouder": "evelinlara", "numero_de_ruta": 1, "kilometros_ruta": 49.0, "cantidad_pedidos": 21, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Abril", "id_clouder": "felipecampos", "numero_de_ruta": 1, "kilometros_ruta": 18.72, "cantidad_pedidos": 13, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "felipecampos", "numero_de_ruta": 2, "kilometros_ruta": 30.24, "cantidad_pedidos": 7, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "felipejimenez", "numero_de_ruta": 1, "kilometros_ruta": 51.93, "cantidad_pedidos": 15, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "felipemora", "numero_de_ruta": 1, "kilometros_ruta": 47.85, "cantidad_pedidos": 18, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Abril", "id_clouder": "felipemora", "numero_de_ruta": 2, "kilometros_ruta": 59.7, "cantidad_pedidos": 29, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 5}, {"mes": "Abril", "id_clouder": "francescalazcano", "numero_de_ruta": 1, "kilometros_ruta": 68.15, "cantidad_pedidos": 29, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 4}, {"mes": "Abril", "id_clouder": "franciscavalencia", "numero_de_ruta": 1, "kilometros_ruta": 83.75, "cantidad_pedidos": 8, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Abril", "id_clouder": "franciscobenavides", "numero_de_ruta": 1, "kilometros_ruta": 46.2, "cantidad_pedidos": 17, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "franciscoluna1", "numero_de_ruta": 1, "kilometros_ruta": 11.73, "cantidad_pedidos": 4, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "franciscoluna1", "numero_de_ruta": 2, "kilometros_ruta": 13.52, "cantidad_pedidos": 8, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "fredyyupanqui", "numero_de_ruta": 1, "kilometros_ruta": 67.2, "cantidad_pedidos": 15, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Abril", "id_clouder": "grimanesaallende", "numero_de_ruta": 1, "kilometros_ruta": 24.26, "cantidad_pedidos": 28, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "hugoorellana", "numero_de_ruta": 1, "kilometros_ruta": 17.63, "cantidad_pedidos": 6, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "javiersoto", "numero_de_ruta": 1, "kilometros_ruta": 33.21, "cantidad_pedidos": 35, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "javiersoto", "numero_de_ruta": 2, "kilometros_ruta": 82.65, "cantidad_pedidos": 41, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 5}, {"mes": "Abril", "id_clouder": "jennisercadet", "numero_de_ruta": 1, "kilometros_ruta": 37.51, "cantidad_pedidos": 30, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 5}, {"mes": "Abril", "id_clouder": "jesusrequena", "numero_de_ruta": 1, "kilometros_ruta": 85.79, "cantidad_pedidos": 13, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 4}, {"mes": "Abril", "id_clouder": "jhoanvasquez", "numero_de_ruta": 1, "kilometros_ruta": 46.68, "cantidad_pedidos": 25, "service_level_ruta": 96.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "jhoanvasquez", "numero_de_ruta": 2, "kilometros_ruta": 58.71, "cantidad_pedidos": 30, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Abril", "id_clouder": "jocelyngrau", "numero_de_ruta": 1, "kilometros_ruta": 37.81, "cantidad_pedidos": 17, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Abril", "id_clouder": "johanyayaucan", "numero_de_ruta": 1, "kilometros_ruta": 47.86, "cantidad_pedidos": 20, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 5}, {"mes": "Abril", "id_clouder": "johnmunoz", "numero_de_ruta": 2, "kilometros_ruta": 72.53, "cantidad_pedidos": 28, "service_level_ruta": 96.43, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "jorgecampusano", "numero_de_ruta": 1, "kilometros_ruta": 24.7, "cantidad_pedidos": 7, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "jorgesalazar1", "numero_de_ruta": 1, "kilometros_ruta": 12.57, "cantidad_pedidos": 5, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "jorgesalazar1", "numero_de_ruta": 2, "kilometros_ruta": 7.04, "cantidad_pedidos": 2, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "josebustos1", "numero_de_ruta": 1, "kilometros_ruta": 73.82, "cantidad_pedidos": 35, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Abril", "id_clouder": "juancadin", "numero_de_ruta": 2, "kilometros_ruta": 73.72, "cantidad_pedidos": 47, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 5}, {"mes": "Abril", "id_clouder": "juanjoselabrador", "numero_de_ruta": 1, "kilometros_ruta": 29.85, "cantidad_pedidos": 30, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "juanjoselabrador", "numero_de_ruta": 2, "kilometros_ruta": 73.09, "cantidad_pedidos": 54, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 4}, {"mes": "Abril", "id_clouder": "juannarvaez", "numero_de_ruta": 1, "kilometros_ruta": 54.37, "cantidad_pedidos": 30, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "loretoguzman", "numero_de_ruta": 1, "kilometros_ruta": 20.7, "cantidad_pedidos": 10, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "loretomimica", "numero_de_ruta": 1, "kilometros_ruta": 23.59, "cantidad_pedidos": 22, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "luisnieves1", "numero_de_ruta": 1, "kilometros_ruta": 11.38, "cantidad_pedidos": 2, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "luistimaury", "numero_de_ruta": 1, "kilometros_ruta": 35.87, "cantidad_pedidos": 31, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "manueldiaz", "numero_de_ruta": 1, "kilometros_ruta": 68.89, "cantidad_pedidos": 19, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Abril", "id_clouder": "manueltriguero", "numero_de_ruta": 1, "kilometros_ruta": 54.65, "cantidad_pedidos": 6, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "mariaavendano", "numero_de_ruta": 1, "kilometros_ruta": 41.45, "cantidad_pedidos": 11, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "mariapazmora", "numero_de_ruta": 1, "kilometros_ruta": 38.39, "cantidad_pedidos": 4, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "martinvenegas", "numero_de_ruta": 1, "kilometros_ruta": 61.54, "cantidad_pedidos": 18, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "matiasaravena", "numero_de_ruta": 1, "kilometros_ruta": 133.34, "cantidad_pedidos": 14, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Abril", "id_clouder": "matiasaravena", "numero_de_ruta": 2, "kilometros_ruta": 43.64, "cantidad_pedidos": 26, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Abril", "id_clouder": "matiasramirez", "numero_de_ruta": 2, "kilometros_ruta": 10.32, "cantidad_pedidos": 3, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "matiasvera", "numero_de_ruta": 1, "kilometros_ruta": 23.23, "cantidad_pedidos": 4, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "miguelpinto", "numero_de_ruta": 1, "kilometros_ruta": 48.97, "cantidad_pedidos": 13, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "militzamendoza", "numero_de_ruta": 1, "kilometros_ruta": 92.42, "cantidad_pedidos": 22, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "monicavaras", "numero_de_ruta": 1, "kilometros_ruta": 70.13, "cantidad_pedidos": 29, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "monicavaras", "numero_de_ruta": 2, "kilometros_ruta": 61.89, "cantidad_pedidos": 40, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "natalyduran", "numero_de_ruta": 1, "kilometros_ruta": 140.55, "cantidad_pedidos": 20, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Abril", "id_clouder": "orlandotroncoso", "numero_de_ruta": 1, "kilometros_ruta": 29.75, "cantidad_pedidos": 25, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "orlandotroncoso", "numero_de_ruta": 2, "kilometros_ruta": 66.55, "cantidad_pedidos": 35, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Abril", "id_clouder": "pamelafernandez", "numero_de_ruta": 1, "kilometros_ruta": 17.08, "cantidad_pedidos": 31, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "patriciamontero", "numero_de_ruta": 1, "kilometros_ruta": 6.21, "cantidad_pedidos": 1, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "patricioulloa", "numero_de_ruta": 1, "kilometros_ruta": 71.36, "cantidad_pedidos": 51, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 5}, {"mes": "Abril", "id_clouder": "paulasoza", "numero_de_ruta": 1, "kilometros_ruta": 14.52, "cantidad_pedidos": 25, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "poletealessandrini", "numero_de_ruta": 2, "kilometros_ruta": 65.14, "cantidad_pedidos": 57, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 5}, {"mes": "Abril", "id_clouder": "rafaelzuniga1", "numero_de_ruta": 1, "kilometros_ruta": 58.61, "cantidad_pedidos": 22, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Abril", "id_clouder": "rafaelzuniga1", "numero_de_ruta": 2, "kilometros_ruta": 57.11, "cantidad_pedidos": 5, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Abril", "id_clouder": "ricardogatica", "numero_de_ruta": 1, "kilometros_ruta": 65.94, "cantidad_pedidos": 29, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 4}, {"mes": "Abril", "id_clouder": "richardmorales", "numero_de_ruta": 1, "kilometros_ruta": 26.23, "cantidad_pedidos": 30, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "richardpereira", "numero_de_ruta": 1, "kilometros_ruta": 24.69, "cantidad_pedidos": 22, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "richardpereira", "numero_de_ruta": 2, "kilometros_ruta": 38.98, "cantidad_pedidos": 47, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "rosatorres", "numero_de_ruta": 1, "kilometros_ruta": 51.24, "cantidad_pedidos": 19, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "teidellmarcano", "numero_de_ruta": 1, "kilometros_ruta": 23.03, "cantidad_pedidos": 23, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "victorcaceres", "numero_de_ruta": 1, "kilometros_ruta": 45.32, "cantidad_pedidos": 24, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 5}, {"mes": "Abril", "id_clouder": "victorcaceres", "numero_de_ruta": 2, "kilometros_ruta": 57.08, "cantidad_pedidos": 30, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 5}, {"mes": "Abril", "id_clouder": "victorortega", "numero_de_ruta": 1, "kilometros_ruta": 169.57, "cantidad_pedidos": 4, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Abril", "id_clouder": "victorortega", "numero_de_ruta": 2, "kilometros_ruta": 74.78, "cantidad_pedidos": 29, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 4}, {"mes": "Abril", "id_clouder": "victorvalle", "numero_de_ruta": 1, "kilometros_ruta": 76.25, "cantidad_pedidos": 22, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Abril", "id_clouder": "yalymuller", "numero_de_ruta": 1, "kilometros_ruta": 16.52, "cantidad_pedidos": 32, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "yasnavillegas", "numero_de_ruta": 1, "kilometros_ruta": 32.93, "cantidad_pedidos": 1, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Abril", "id_clouder": "yenarismolero", "numero_de_ruta": 1, "kilometros_ruta": 14.17, "cantidad_pedidos": 7, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "aldairaucaruri", "numero_de_ruta": 1, "kilometros_ruta": 38.7, "cantidad_pedidos": 11, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "alejandrailufi", "numero_de_ruta": 1, "kilometros_ruta": 84.33, "cantidad_pedidos": 11, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "alejandrobarbeito", "numero_de_ruta": 1, "kilometros_ruta": 186.43, "cantidad_pedidos": 16, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 5}, {"mes": "Mayo", "id_clouder": "alejandrobarbeito", "numero_de_ruta": 2, "kilometros_ruta": 60.59, "cantidad_pedidos": 34, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "anagonzalez", "numero_de_ruta": 1, "kilometros_ruta": 38.84, "cantidad_pedidos": 27, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "anaisrael", "numero_de_ruta": 1, "kilometros_ruta": 25.77, "cantidad_pedidos": 13, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "antonelaantonela", "numero_de_ruta": 1, "kilometros_ruta": 4.84, "cantidad_pedidos": 2, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "antonelaantonela", "numero_de_ruta": 2, "kilometros_ruta": 4.41, "cantidad_pedidos": 1, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "barbarasalinas", "numero_de_ruta": 1, "kilometros_ruta": 72.43, "cantidad_pedidos": 24, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "barbarasalinas", "numero_de_ruta": 2, "kilometros_ruta": 31.84, "cantidad_pedidos": 27, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "beatrizleiva", "numero_de_ruta": 1, "kilometros_ruta": 22.59, "cantidad_pedidos": 4, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "bryansandoval", "numero_de_ruta": 1, "kilometros_ruta": 69.83, "cantidad_pedidos": 22, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "camilasepulveda", "numero_de_ruta": 1, "kilometros_ruta": 83.42, "cantidad_pedidos": 21, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "camilovistoso", "numero_de_ruta": 1, "kilometros_ruta": 42.11, "cantidad_pedidos": 25, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 5}, {"mes": "Mayo", "id_clouder": "camilovistoso", "numero_de_ruta": 2, "kilometros_ruta": 28.62, "cantidad_pedidos": 32, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 5}, {"mes": "Mayo", "id_clouder": "carlosolivares", "numero_de_ruta": 1, "kilometros_ruta": 19.52, "cantidad_pedidos": 4, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "carolinapenafiel", "numero_de_ruta": 1, "kilometros_ruta": 37.49, "cantidad_pedidos": 23, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "carolinareal", "numero_de_ruta": 2, "kilometros_ruta": 39.13, "cantidad_pedidos": 46, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "claudiaaraya", "numero_de_ruta": 1, "kilometros_ruta": 34.85, "cantidad_pedidos": 16, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 4}, {"mes": "Mayo", "id_clouder": "claudiaaraya", "numero_de_ruta": 2, "kilometros_ruta": 38.37, "cantidad_pedidos": 27, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "claudiaescobargonzalez", "numero_de_ruta": 1, "kilometros_ruta": 32.1, "cantidad_pedidos": 30, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "claudiodiaz", "numero_de_ruta": 1, "kilometros_ruta": 26.25, "cantidad_pedidos": 4, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "constanzaorrego", "numero_de_ruta": 1, "kilometros_ruta": 53.29, "cantidad_pedidos": 16, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "cristianpontigo", "numero_de_ruta": 1, "kilometros_ruta": 51.53, "cantidad_pedidos": 20, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "cristobalcarcamo", "numero_de_ruta": 1, "kilometros_ruta": 37.45, "cantidad_pedidos": 26, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "cristopherquintero", "numero_de_ruta": 1, "kilometros_ruta": 76.07, "cantidad_pedidos": 14, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "cristopherquintero", "numero_de_ruta": 2, "kilometros_ruta": 74.83, "cantidad_pedidos": 11, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 5}, {"mes": "Mayo", "id_clouder": "damianburgos", "numero_de_ruta": 1, "kilometros_ruta": 49.87, "cantidad_pedidos": 20, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "damianburgos", "numero_de_ruta": 2, "kilometros_ruta": 46.02, "cantidad_pedidos": 15, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "danielbuenano", "numero_de_ruta": 1, "kilometros_ruta": 53.41, "cantidad_pedidos": 28, "service_level_ruta": 96.43, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "edwingestebannavarretegrandon", "numero_de_ruta": 2, "kilometros_ruta": 41.23, "cantidad_pedidos": 13, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "erikfuhrer", "numero_de_ruta": 1, "kilometros_ruta": 48.43, "cantidad_pedidos": 4, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "fabianbarriga", "numero_de_ruta": 2, "kilometros_ruta": 47.57, "cantidad_pedidos": 19, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "fernandaduarte", "numero_de_ruta": 1, "kilometros_ruta": 22.36, "cantidad_pedidos": 5, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "fernandaduarte", "numero_de_ruta": 2, "kilometros_ruta": 68.68, "cantidad_pedidos": 25, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 5}, {"mes": "Mayo", "id_clouder": "fernandopaillan", "numero_de_ruta": 1, "kilometros_ruta": 53.2, "cantidad_pedidos": 23, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "franciscolobos", "numero_de_ruta": 1, "kilometros_ruta": 5.64, "cantidad_pedidos": 5, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "franciscolobos", "numero_de_ruta": 2, "kilometros_ruta": 19.97, "cantidad_pedidos": 5, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "franciscolopezrausseo", "numero_de_ruta": 1, "kilometros_ruta": 27.23, "cantidad_pedidos": 4, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "geraldinesanchez", "numero_de_ruta": 1, "kilometros_ruta": 25.25, "cantidad_pedidos": 11, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "gisellaagurto", "numero_de_ruta": 2, "kilometros_ruta": 68.89, "cantidad_pedidos": 11, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 4}, {"mes": "Mayo", "id_clouder": "gonzalovargas", "numero_de_ruta": 1, "kilometros_ruta": 52.36, "cantidad_pedidos": 38, "service_level_ruta": 97.37, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "gonzalovargas", "numero_de_ruta": 2, "kilometros_ruta": 57.63, "cantidad_pedidos": 37, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "guillermoruiz", "numero_de_ruta": 1, "kilometros_ruta": 19.69, "cantidad_pedidos": 19, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "hectorespinoza", "numero_de_ruta": 1, "kilometros_ruta": 55.92, "cantidad_pedidos": 5, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "herberturdaneta", "numero_de_ruta": 1, "kilometros_ruta": 54.23, "cantidad_pedidos": 20, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "isaiaspoblete", "numero_de_ruta": 1, "kilometros_ruta": 79.78, "cantidad_pedidos": 7, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "israelcortes", "numero_de_ruta": 1, "kilometros_ruta": 8.33, "cantidad_pedidos": 2, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "janethocampo", "numero_de_ruta": 1, "kilometros_ruta": 32.67, "cantidad_pedidos": 18, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "janettbeltran", "numero_de_ruta": 1, "kilometros_ruta": 62.54, "cantidad_pedidos": 14, "service_level_ruta": 85.71, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "jeffersonlozano", "numero_de_ruta": 1, "kilometros_ruta": 54.91, "cantidad_pedidos": 29, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "johnlopez", "numero_de_ruta": 1, "kilometros_ruta": 5.96, "cantidad_pedidos": 2, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "juanaraya", "numero_de_ruta": 1, "kilometros_ruta": 24.61, "cantidad_pedidos": 14, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "juanramirez", "numero_de_ruta": 1, "kilometros_ruta": 17.21, "cantidad_pedidos": 8, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "julioreyespulgar", "numero_de_ruta": 1, "kilometros_ruta": 40.59, "cantidad_pedidos": 16, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "katherinemundaca", "numero_de_ruta": 1, "kilometros_ruta": 66.45, "cantidad_pedidos": 23, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 4}, {"mes": "Mayo", "id_clouder": "katzukokanazawa", "numero_de_ruta": 1, "kilometros_ruta": 21.78, "cantidad_pedidos": 6, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "keismersanchez", "numero_de_ruta": 1, "kilometros_ruta": 28.84, "cantidad_pedidos": 27, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "keismersanchez", "numero_de_ruta": 2, "kilometros_ruta": 64.3, "cantidad_pedidos": 37, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "leonorgrau", "numero_de_ruta": 1, "kilometros_ruta": 79.36, "cantidad_pedidos": 25, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "leslierivero", "numero_de_ruta": 1, "kilometros_ruta": 31.65, "cantidad_pedidos": 10, "service_level_ruta": 60.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "luisanamartinez", "numero_de_ruta": 1, "kilometros_ruta": 53.46, "cantidad_pedidos": 28, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "luisanamartinez", "numero_de_ruta": 2, "kilometros_ruta": 34.9, "cantidad_pedidos": 35, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "marcelosan", "numero_de_ruta": 2, "kilometros_ruta": 11.91, "cantidad_pedidos": 3, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "marcelosantander", "numero_de_ruta": 1, "kilometros_ruta": 17.43, "cantidad_pedidos": 2, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "marcelosantander", "numero_de_ruta": 2, "kilometros_ruta": 21.96, "cantidad_pedidos": 3, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "marcoperalta", "numero_de_ruta": 1, "kilometros_ruta": 33.1, "cantidad_pedidos": 10, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "marcoperalta", "numero_de_ruta": 2, "kilometros_ruta": 42.56, "cantidad_pedidos": 10, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "mariaarellano", "numero_de_ruta": 1, "kilometros_ruta": 7.75, "cantidad_pedidos": 1, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "mariafernandamoraga", "numero_de_ruta": 2, "kilometros_ruta": 48.39, "cantidad_pedidos": 22, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 5}, {"mes": "Mayo", "id_clouder": "mariagonzalezespinoza", "numero_de_ruta": 1, "kilometros_ruta": 49.1, "cantidad_pedidos": 29, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "mariogaudino", "numero_de_ruta": 1, "kilometros_ruta": 42.25, "cantidad_pedidos": 10, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 4}, {"mes": "Mayo", "id_clouder": "mariogaudino", "numero_de_ruta": 2, "kilometros_ruta": 55.59, "cantidad_pedidos": 28, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 5}, {"mes": "Mayo", "id_clouder": "martinafernandez", "numero_de_ruta": 1, "kilometros_ruta": 68.34, "cantidad_pedidos": 15, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "matiastognarelli", "numero_de_ruta": 1, "kilometros_ruta": 59.01, "cantidad_pedidos": 22, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "maufabres", "numero_de_ruta": 1, "kilometros_ruta": 22.41, "cantidad_pedidos": 6, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "mayravasquez", "numero_de_ruta": 1, "kilometros_ruta": 68.18, "cantidad_pedidos": 21, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "mayravasquez", "numero_de_ruta": 2, "kilometros_ruta": 73.31, "cantidad_pedidos": 18, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "mitcheltroncoso", "numero_de_ruta": 1, "kilometros_ruta": 83.47, "cantidad_pedidos": 15, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 4}, {"mes": "Mayo", "id_clouder": "mygleidyandara", "numero_de_ruta": 1, "kilometros_ruta": 34.81, "cantidad_pedidos": 31, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "naomiaguilera", "numero_de_ruta": 1, "kilometros_ruta": 72.94, "cantidad_pedidos": 17, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "nicoleiriarte", "numero_de_ruta": 1, "kilometros_ruta": 12.63, "cantidad_pedidos": 8, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "nicoleiriarte", "numero_de_ruta": 2, "kilometros_ruta": 4.67, "cantidad_pedidos": 1, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "oscarcaceres", "numero_de_ruta": 1, "kilometros_ruta": 100.34, "cantidad_pedidos": 1, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "oscardiaz", "numero_de_ruta": 1, "kilometros_ruta": 2.01, "cantidad_pedidos": 1, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "patriciaespinoza", "numero_de_ruta": 1, "kilometros_ruta": 11.93, "cantidad_pedidos": 6, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "patricioherrerasuazo", "numero_de_ruta": 1, "kilometros_ruta": 175.48, "cantidad_pedidos": 16, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 5}, {"mes": "Mayo", "id_clouder": "paulettevasquez", "numero_de_ruta": 1, "kilometros_ruta": 45.78, "cantidad_pedidos": 13, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 4}, {"mes": "Mayo", "id_clouder": "paulettevasquez", "numero_de_ruta": 2, "kilometros_ruta": 20.7, "cantidad_pedidos": 11, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "pedroabreu", "numero_de_ruta": 1, "kilometros_ruta": 10.89, "cantidad_pedidos": 4, "service_level_ruta": 50.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "petterquintero", "numero_de_ruta": 1, "kilometros_ruta": 17.0, "cantidad_pedidos": 3, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "piacordova", "numero_de_ruta": 1, "kilometros_ruta": 33.57, "cantidad_pedidos": 11, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "ricardomacias", "numero_de_ruta": 1, "kilometros_ruta": 71.67, "cantidad_pedidos": 22, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "ricardomacias", "numero_de_ruta": 2, "kilometros_ruta": 81.58, "cantidad_pedidos": 21, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "robertoalvarez", "numero_de_ruta": 1, "kilometros_ruta": 9.41, "cantidad_pedidos": 7, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "rodrigoperalta", "numero_de_ruta": 1, "kilometros_ruta": 39.98, "cantidad_pedidos": 29, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "rosamunoz", "numero_de_ruta": 1, "kilometros_ruta": 28.83, "cantidad_pedidos": 19, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "sebastianhenriquez", "numero_de_ruta": 1, "kilometros_ruta": 19.09, "cantidad_pedidos": 19, "service_level_ruta": 94.74, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "sergiosierra", "numero_de_ruta": 1, "kilometros_ruta": 31.3, "cantidad_pedidos": 4, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "silviaflores", "numero_de_ruta": 1, "kilometros_ruta": 63.67, "cantidad_pedidos": 16, "service_level_ruta": 93.75, "cantidad_collects_warecloud": 5}, {"mes": "Mayo", "id_clouder": "silviaflores", "numero_de_ruta": 2, "kilometros_ruta": 61.45, "cantidad_pedidos": 18, "service_level_ruta": 94.44, "cantidad_collects_warecloud": 4}, {"mes": "Mayo", "id_clouder": "susanaecheverria", "numero_de_ruta": 1, "kilometros_ruta": 41.58, "cantidad_pedidos": 27, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "tatianagonzalez", "numero_de_ruta": 1, "kilometros_ruta": 83.64, "cantidad_pedidos": 28, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "teresavera", "numero_de_ruta": 1, "kilometros_ruta": 43.56, "cantidad_pedidos": 8, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "veronicagonzalez", "numero_de_ruta": 1, "kilometros_ruta": 50.89, "cantidad_pedidos": 1, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "victoriauribe", "numero_de_ruta": 2, "kilometros_ruta": 30.02, "cantidad_pedidos": 13, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "walterriquelme", "numero_de_ruta": 1, "kilometros_ruta": 8.62, "cantidad_pedidos": 2, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "williamcarreno", "numero_de_ruta": 2, "kilometros_ruta": 17.48, "cantidad_pedidos": 5, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "winstonmoraga", "numero_de_ruta": 1, "kilometros_ruta": 24.01, "cantidad_pedidos": 3, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "yenarismolero", "numero_de_ruta": 2, "kilometros_ruta": 12.51, "cantidad_pedidos": 5, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "yervalencia", "numero_de_ruta": 1, "kilometros_ruta": 72.44, "cantidad_pedidos": 25, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Mayo", "id_clouder": "yervalencia", "numero_de_ruta": 2, "kilometros_ruta": 149.26, "cantidad_pedidos": 25, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Mayo", "id_clouder": "yoselylopez", "numero_de_ruta": 1, "kilometros_ruta": 20.3, "cantidad_pedidos": 3, "service_level_ruta": 0.0, "cantidad_collects_warecloud": 2}, {"mes": "Mayo", "id_clouder": "yoselylopez", "numero_de_ruta": 2, "kilometros_ruta": 28.36, "cantidad_pedidos": 10, "service_level_ruta": 90.0, "cantidad_collects_warecloud": 2}, {"mes": "Junio", "id_clouder": "alvaroarend", "numero_de_ruta": 1, "kilometros_ruta": 32.45, "cantidad_pedidos": 32, "service_level_ruta": 93.75, "cantidad_collects_warecloud": 3}, {"mes": "Junio", "id_clouder": "anakennacortes", "numero_de_ruta": 1, "kilometros_ruta": 42.36, "cantidad_pedidos": 28, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Junio", "id_clouder": "anelicxhuenchul", "numero_de_ruta": 1, "kilometros_ruta": 31.67, "cantidad_pedidos": 3, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "bazelaisjean", "numero_de_ruta": 1, "kilometros_ruta": 13.7, "cantidad_pedidos": 5, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Junio", "id_clouder": "carlamunoz", "numero_de_ruta": 1, "kilometros_ruta": 34.31, "cantidad_pedidos": 28, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Junio", "id_clouder": "carolinaduranmunoz", "numero_de_ruta": 1, "kilometros_ruta": 24.26, "cantidad_pedidos": 25, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "cesiaromero", "numero_de_ruta": 2, "kilometros_ruta": 16.41, "cantidad_pedidos": 11, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Junio", "id_clouder": "claudialagos", "numero_de_ruta": 2, "kilometros_ruta": 17.1, "cantidad_pedidos": 5, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "claudionavarrete", "numero_de_ruta": 1, "kilometros_ruta": 15.6, "cantidad_pedidos": 21, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "cristiammillahual", "numero_de_ruta": 1, "kilometros_ruta": 74.37, "cantidad_pedidos": 27, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Junio", "id_clouder": "cristiammillahual", "numero_de_ruta": 2, "kilometros_ruta": 39.42, "cantidad_pedidos": 37, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Junio", "id_clouder": "cristianhidalgo", "numero_de_ruta": 1, "kilometros_ruta": 44.48, "cantidad_pedidos": 18, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Junio", "id_clouder": "darioulloa", "numero_de_ruta": 1, "kilometros_ruta": 18.19, "cantidad_pedidos": 7, "service_level_ruta": 71.43, "cantidad_collects_warecloud": 2}, {"mes": "Junio", "id_clouder": "elizabethpalma", "numero_de_ruta": 1, "kilometros_ruta": 42.16, "cantidad_pedidos": 9, "service_level_ruta": 88.89, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "felipebarrios", "numero_de_ruta": 1, "kilometros_ruta": 16.74, "cantidad_pedidos": 24, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "felipebarrios", "numero_de_ruta": 2, "kilometros_ruta": 41.06, "cantidad_pedidos": 47, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "felipeescalona", "numero_de_ruta": 1, "kilometros_ruta": 10.79, "cantidad_pedidos": 23, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "felipellancaqueo", "numero_de_ruta": 1, "kilometros_ruta": 35.38, "cantidad_pedidos": 29, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Junio", "id_clouder": "fernandocordova", "numero_de_ruta": 1, "kilometros_ruta": 28.21, "cantidad_pedidos": 23, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "heinsmontoya", "numero_de_ruta": 2, "kilometros_ruta": 54.56, "cantidad_pedidos": 9, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "ingricotamo", "numero_de_ruta": 1, "kilometros_ruta": 23.97, "cantidad_pedidos": 28, "service_level_ruta": 96.43, "cantidad_collects_warecloud": 3}, {"mes": "Junio", "id_clouder": "jessicafaundez", "numero_de_ruta": 1, "kilometros_ruta": 17.98, "cantidad_pedidos": 3, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "josegonzalezdel", "numero_de_ruta": 1, "kilometros_ruta": 17.03, "cantidad_pedidos": 8, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Junio", "id_clouder": "juannavea", "numero_de_ruta": 1, "kilometros_ruta": 24.93, "cantidad_pedidos": 18, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "juannavea", "numero_de_ruta": 2, "kilometros_ruta": 47.89, "cantidad_pedidos": 31, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Junio", "id_clouder": "karlameneses", "numero_de_ruta": 1, "kilometros_ruta": 42.81, "cantidad_pedidos": 36, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Junio", "id_clouder": "luisgalvez", "numero_de_ruta": 1, "kilometros_ruta": 35.26, "cantidad_pedidos": 24, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 4}, {"mes": "Junio", "id_clouder": "luisvalladares", "numero_de_ruta": 1, "kilometros_ruta": 26.07, "cantidad_pedidos": 27, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 4}, {"mes": "Junio", "id_clouder": "luisvalladares", "numero_de_ruta": 2, "kilometros_ruta": 26.31, "cantidad_pedidos": 29, "service_level_ruta": 96.55, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "marcelaalvarez", "numero_de_ruta": 1, "kilometros_ruta": 24.5, "cantidad_pedidos": 7, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "marcelaalvarez", "numero_de_ruta": 2, "kilometros_ruta": 30.29, "cantidad_pedidos": 5, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "marcelocarter", "numero_de_ruta": 1, "kilometros_ruta": 23.65, "cantidad_pedidos": 23, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "marcosaguilera", "numero_de_ruta": 1, "kilometros_ruta": 30.31, "cantidad_pedidos": 20, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Junio", "id_clouder": "marcusmaffud", "numero_de_ruta": 1, "kilometros_ruta": 38.07, "cantidad_pedidos": 16, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 4}, {"mes": "Junio", "id_clouder": "mariadroguett", "numero_de_ruta": 1, "kilometros_ruta": 26.15, "cantidad_pedidos": 11, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Junio", "id_clouder": "mariadroguett", "numero_de_ruta": 2, "kilometros_ruta": 20.1, "cantidad_pedidos": 7, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Junio", "id_clouder": "matiasapeleo", "numero_de_ruta": 1, "kilometros_ruta": 28.4, "cantidad_pedidos": 19, "service_level_ruta": 89.47, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "matiasberrios", "numero_de_ruta": 1, "kilometros_ruta": 39.06, "cantidad_pedidos": 29, "service_level_ruta": 62.07, "cantidad_collects_warecloud": 3}, {"mes": "Junio", "id_clouder": "matiassilvaarevalo", "numero_de_ruta": 1, "kilometros_ruta": 33.3, "cantidad_pedidos": 5, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Junio", "id_clouder": "mauriciodiazcastro", "numero_de_ruta": 1, "kilometros_ruta": 59.51, "cantidad_pedidos": 11, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Junio", "id_clouder": "miguelmadriaga", "numero_de_ruta": 1, "kilometros_ruta": 152.67, "cantidad_pedidos": 22, "service_level_ruta": 63.64, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "milkacerda", "numero_de_ruta": 1, "kilometros_ruta": 33.7, "cantidad_pedidos": 7, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "misaelramirez", "numero_de_ruta": 1, "kilometros_ruta": 43.44, "cantidad_pedidos": 29, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "misaelramirez", "numero_de_ruta": 2, "kilometros_ruta": 58.49, "cantidad_pedidos": 39, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Junio", "id_clouder": "nataliavaldebenito", "numero_de_ruta": 1, "kilometros_ruta": 20.5, "cantidad_pedidos": 9, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "nataliavaldebenito", "numero_de_ruta": 2, "kilometros_ruta": 39.31, "cantidad_pedidos": 19, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "noemijofre", "numero_de_ruta": 1, "kilometros_ruta": 27.38, "cantidad_pedidos": 16, "service_level_ruta": 93.75, "cantidad_collects_warecloud": 2}, {"mes": "Junio", "id_clouder": "robertovenegas", "numero_de_ruta": 1, "kilometros_ruta": 54.53, "cantidad_pedidos": 25, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Junio", "id_clouder": "rommynaulloa", "numero_de_ruta": 1, "kilometros_ruta": 4.81, "cantidad_pedidos": 1, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "roxanachavez", "numero_de_ruta": 1, "kilometros_ruta": 27.28, "cantidad_pedidos": 17, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Junio", "id_clouder": "santiagovielma", "numero_de_ruta": 1, "kilometros_ruta": 35.03, "cantidad_pedidos": 26, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "sebastianburdiles", "numero_de_ruta": 1, "kilometros_ruta": 33.52, "cantidad_pedidos": 23, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 2}, {"mes": "Junio", "id_clouder": "sergioplaza", "numero_de_ruta": 1, "kilometros_ruta": 2.03, "cantidad_pedidos": 2, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "stephaniehechenleitner", "numero_de_ruta": 1, "kilometros_ruta": 30.79, "cantidad_pedidos": 3, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "sugeyvivas", "numero_de_ruta": 1, "kilometros_ruta": 30.97, "cantidad_pedidos": 14, "service_level_ruta": 92.86, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "tamararuiz", "numero_de_ruta": 1, "kilometros_ruta": 119.34, "cantidad_pedidos": 9, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 3}, {"mes": "Junio", "id_clouder": "tamararuiz", "numero_de_ruta": 2, "kilometros_ruta": 60.07, "cantidad_pedidos": 6, "service_level_ruta": 100.0, "cantidad_collects_warecloud": 1}, {"mes": "Junio", "id_clouder": "tomasrobles", "numero_de_ruta": 2, "kilometros_ruta": 39.73, "cantidad_pedidos": 22, "service_level_ruta": 95.45, "cantidad_collects_warecloud": 5}, {"mes": "Junio", "id_clouder": "wilsonpena", "numero_de_ruta": 1, "kilometros_ruta": 28.05, "cantidad_pedidos": 13, "service_level_ruta": 84.62, "cantidad_collects_warecloud": 2}];
+
+const MESES = ['Abril','Mayo','Junio'];
+const C = {
+  abril:'rgba(124,58,237,0.9)',  abrilb:'rgba(124,58,237,0.15)',
+  mayo:'rgba(168,85,247,0.9)',   mayob:'rgba(168,85,247,0.15)',
+  junio:'rgba(107,107,138,0.8)', juniob:'rgba(107,107,138,0.1)',
+  r1:'rgba(124,58,237,0.9)',     r1b:'rgba(124,58,237,0.15)',
+  r2:'rgba(168,85,247,0.85)',    r2b:'rgba(168,85,247,0.15)',
+  warn:'rgba(220,38,38,0.85)',   grid:'rgba(212,212,222,0.8)', text:'#6b6b8a'
+};
+const MES_C = {Abril:C.abril, Mayo:C.mayo, Junio:C.junio};
+const MES_CB = {Abril:C.abrilb, Mayo:C.mayob, Junio:C.juniob};
+
+const CD = {
+  plugins:{legend:{labels:{color:C.text,font:{size:11,family:'IBM Plex Mono'},boxWidth:12}}},
+  scales:{x:{grid:{color:C.grid},ticks:{color:C.text,font:{size:10}}},y:{grid:{color:C.grid},ticks:{color:C.text,font:{size:10}}}}
+};
+
+function byMes(mes){ return RAW.filter(d=>d.mes===mes); }
+function byMesRuta(mes,r){ return RAW.filter(d=>d.mes===mes&&d.numero_de_ruta===r); }
+function byRuta(r){ return RAW.filter(d=>d.numero_de_ruta===r); }
+function avg(arr,k){ const v=arr.map(d=>d[k]).filter(x=>!isNaN(x)); return v.length?v.reduce((a,b)=>a+b,0)/v.length:0; }
+function perc(arr,k,p){ const v=arr.map(d=>d[k]).filter(x=>!isNaN(x)).sort((a,b)=>a-b); if(!v.length)return 0; const i=Math.floor(p/100*(v.length-1)); return v[i]; }
+
+// --- TAB RESUMEN CHARTS ---
+new Chart(document.getElementById('avgPedidosChart'),{type:'bar',data:{
+  labels:MESES,
+  datasets:[
+    {label:'Ruta 1',data:MESES.map(m=>+avg(byMesRuta(m,1),'cantidad_pedidos').toFixed(1)),backgroundColor:C.r1b,borderColor:C.r1,borderWidth:1.5},
+    {label:'Ruta 2',data:MESES.map(m=>+avg(byMesRuta(m,2),'cantidad_pedidos').toFixed(1)),backgroundColor:C.r2b,borderColor:C.r2,borderWidth:1.5}
+  ]},options:{...CD,responsive:true}});
+
+new Chart(document.getElementById('avgSLChart'),{type:'bar',data:{
+  labels:MESES,
+  datasets:[
+    {label:'Ruta 1',data:MESES.map(m=>+avg(byMesRuta(m,1),'service_level_ruta').toFixed(1)),backgroundColor:C.r1b,borderColor:C.r1,borderWidth:1.5},
+    {label:'Ruta 2',data:MESES.map(m=>+avg(byMesRuta(m,2),'service_level_ruta').toFixed(1)),backgroundColor:C.r2b,borderColor:C.r2,borderWidth:1.5}
+  ]},options:{...CD,responsive:true,scales:{...CD.scales,y:{...CD.scales.y,min:90,max:102}}}});
+
+new Chart(document.getElementById('volumenChart'),{type:'bar',data:{
+  labels:MESES,
+  datasets:[
+    {label:'Ruta 1',data:MESES.map(m=>byMesRuta(m,1).length),backgroundColor:C.r1b,borderColor:C.r1,borderWidth:1.5},
+    {label:'Ruta 2',data:MESES.map(m=>byMesRuta(m,2).length),backgroundColor:C.r2b,borderColor:C.r2,borderWidth:1.5}
+  ]},options:{...CD,responsive:true}});
+
+new Chart(document.getElementById('r2PctChart'),{type:'line',data:{
+  labels:MESES,
+  datasets:[{label:'% clouders con R2',data:MESES.map(m=>{const tot=byMes(m).length;const r2=byMesRuta(m,2).length;return +(r2/tot*100).toFixed(1);}),borderColor:C.mayo,backgroundColor:C.mayob,fill:true,tension:0.3,pointRadius:5}]
+},options:{...CD,responsive:true,scales:{...CD.scales,y:{...CD.scales.y,min:0,max:40}}}});
+
+// --- TENDENCIA CHARTS ---
+new Chart(document.getElementById('percR1Chart'),{type:'line',data:{
+  labels:MESES,
+  datasets:[
+    {label:'p50',data:MESES.map(m=>perc(byMesRuta(m,1),'cantidad_pedidos',50)),borderColor:C.abril,tension:0.3,pointRadius:5},
+    {label:'p75',data:MESES.map(m=>perc(byMesRuta(m,1),'cantidad_pedidos',75)),borderColor:C.mayo,tension:0.3,pointRadius:5},
+    {label:'p90',data:MESES.map(m=>perc(byMesRuta(m,1),'cantidad_pedidos',90)),borderColor:C.junio,tension:0.3,pointRadius:5},
+  ]},options:{...CD,responsive:true}});
+
+new Chart(document.getElementById('percR2Chart'),{type:'line',data:{
+  labels:MESES,
+  datasets:[
+    {label:'p50',data:MESES.map(m=>perc(byMesRuta(m,2),'cantidad_pedidos',50)),borderColor:C.abril,tension:0.3,pointRadius:5},
+    {label:'p75',data:MESES.map(m=>perc(byMesRuta(m,2),'cantidad_pedidos',75)),borderColor:C.mayo,tension:0.3,pointRadius:5},
+    {label:'p90',data:MESES.map(m=>perc(byMesRuta(m,2),'cantidad_pedidos',90)),borderColor:C.junio,tension:0.3,pointRadius:5},
+  ]},options:{...CD,responsive:true}});
+
+new Chart(document.getElementById('kmMesChart'),{type:'bar',data:{
+  labels:MESES,
+  datasets:[
+    {label:'R1',data:MESES.map(m=>+avg(byMesRuta(m,1),'kilometros_ruta').toFixed(1)),backgroundColor:C.r1b,borderColor:C.r1,borderWidth:1.5},
+    {label:'R2',data:MESES.map(m=>+avg(byMesRuta(m,2),'kilometros_ruta').toFixed(1)),backgroundColor:C.r2b,borderColor:C.r2,borderWidth:1.5}
+  ]},options:{...CD,responsive:true,plugins:{legend:{display:true,...CD.plugins.legend}}}});
+
+new Chart(document.getElementById('collectsMesChart'),{type:'bar',data:{
+  labels:MESES,
+  datasets:[
+    {label:'R1',data:MESES.map(m=>+avg(byMesRuta(m,1),'cantidad_collects_warecloud').toFixed(1)),backgroundColor:C.r1b,borderColor:C.r1,borderWidth:1.5},
+    {label:'R2',data:MESES.map(m=>+avg(byMesRuta(m,2),'cantidad_collects_warecloud').toFixed(1)),backgroundColor:C.r2b,borderColor:C.r2,borderWidth:1.5}
+  ]},options:{...CD,responsive:true,plugins:{legend:{display:true,...CD.plugins.legend}}}});
+
+new Chart(document.getElementById('slBajaMesChart'),{type:'bar',data:{
+  labels:MESES,
+  datasets:[{label:'Rutas SL<100%',data:MESES.map(m=>RAW.filter(d=>d.mes===m&&d.service_level_ruta<100).length),backgroundColor:[C.abrilb,C.mayob,C.juniob],borderColor:[C.abril,C.mayo,C.junio],borderWidth:1.5}]
+},options:{...CD,responsive:true,plugins:{legend:{display:false}}}});
+
+// --- COMPARATIVA ---
+let histCompInst=null, percCompInst=null;
+function updateCompChart(){
+  const mf = document.getElementById('mesFilterComp').value;
+  const data = mf==='all'?RAW:RAW.filter(d=>d.mes===mf);
+  const r1d=data.filter(d=>d.numero_de_ruta===1);
+  const r2d=data.filter(d=>d.numero_de_ruta===2);
+  function bins(arr,min,max,step){const b=[];for(let v=min;v<max;v+=step){b.push(arr.filter(d=>d.cantidad_pedidos>=v&&d.cantidad_pedidos<v+step).length);}return b;}
+  const lbls=['0-9','10-19','20-29','30-39','40-49','50+'];
+  const b1=bins(r1d,0,50,10); b1.push(r1d.filter(d=>d.cantidad_pedidos>=50).length);
+  const b2=bins(r2d,0,50,10); b2.push(r2d.filter(d=>d.cantidad_pedidos>=50).length);
+  if(histCompInst)histCompInst.destroy();
+  histCompInst=new Chart(document.getElementById('histCompChart'),{type:'bar',data:{labels:lbls,datasets:[{label:'R1',data:b1,backgroundColor:C.r1b,borderColor:C.r1,borderWidth:1.5},{label:'R2',data:b2,backgroundColor:C.r2b,borderColor:C.r2,borderWidth:1.5}]},options:{...CD,responsive:true}});
+  if(percCompInst)percCompInst.destroy();
+  percCompInst=new Chart(document.getElementById('percCompChart'),{type:'bar',data:{labels:['p25','p50','p75','p90','Max'],datasets:[{label:'R1',data:[perc(r1d,'cantidad_pedidos',25),perc(r1d,'cantidad_pedidos',50),perc(r1d,'cantidad_pedidos',75),perc(r1d,'cantidad_pedidos',90),Math.max(...r1d.map(d=>d.cantidad_pedidos))],backgroundColor:C.r1b,borderColor:C.r1,borderWidth:1.5},{label:'R2',data:[perc(r2d,'cantidad_pedidos',25),perc(r2d,'cantidad_pedidos',50),perc(r2d,'cantidad_pedidos',75),perc(r2d,'cantidad_pedidos',90),Math.max(...r2d.map(d=>d.cantidad_pedidos))],backgroundColor:C.r2b,borderColor:C.r2,borderWidth:1.5}]},options:{...CD,responsive:true}});
+}
+updateCompChart();
+
+new Chart(document.getElementById('kmCompChart'),{type:'bar',data:{
+  labels:MESES,
+  datasets:[
+    {label:'R1',data:MESES.map(m=>+avg(byMesRuta(m,1),'kilometros_ruta').toFixed(1)),backgroundColor:C.r1b,borderColor:C.r1,borderWidth:1.5},
+    {label:'R2',data:MESES.map(m=>+avg(byMesRuta(m,2),'kilometros_ruta').toFixed(1)),backgroundColor:C.r2b,borderColor:C.r2,borderWidth:1.5}
+  ]},options:{...CD,responsive:true}});
+
+new Chart(document.getElementById('scatterCompChart'),{type:'scatter',data:{datasets:MESES.map(m=>({label:m,data:RAW.filter(d=>d.mes===m).map(d=>({x:d.kilometros_ruta,y:d.cantidad_pedidos,label:d.id_clouder})),backgroundColor:MES_C[m],pointRadius:4}))},options:{...CD,responsive:true,plugins:{...CD.plugins,tooltip:{callbacks:{label:ctx=>`${ctx.raw.label}(${ctx.dataset.label}): ${ctx.raw.y}ped`}}}}});
+
+new Chart(document.getElementById('capCompChart'),{type:'bar',data:{
+  labels:['Cap actual R1','Cap propuesto R1','Cap actual R2','Cap propuesto R2'],
+  datasets:[{label:'Pedidos',data:[30,35,30,45],backgroundColor:['rgba(124,58,237,.15)','rgba(124,58,237,.85)','rgba(168,85,247,.15)','rgba(168,85,247,.85)'],borderColor:[C.r1,C.r1,C.r2,C.r2],borderWidth:2}]
+},options:{...CD,indexAxis:'y',responsive:true,plugins:{legend:{display:false}}}});
+
+// --- SL TAB ---
+new Chart(document.getElementById('slDistChart'),{type:'bar',data:{
+  labels:['SL=100%','SL 90-99%','SL 50-89%','SL<50%'],
+  datasets:MESES.map(m=>({label:m,data:[
+    RAW.filter(d=>d.mes===m&&d.service_level_ruta===100).length,
+    RAW.filter(d=>d.mes===m&&d.service_level_ruta>=90&&d.service_level_ruta<100).length,
+    RAW.filter(d=>d.mes===m&&d.service_level_ruta>=50&&d.service_level_ruta<90).length,
+    RAW.filter(d=>d.mes===m&&d.service_level_ruta<50).length,
+  ],backgroundColor:MES_CB[m],borderColor:MES_C[m],borderWidth:1.5}))
+},options:{...CD,responsive:true}});
+
+new Chart(document.getElementById('slMesRutaChart'),{type:'bar',data:{
+  labels:MESES,
+  datasets:[
+    {label:'R1 SL<100%',data:MESES.map(m=>RAW.filter(d=>d.mes===m&&d.numero_de_ruta===1&&d.service_level_ruta<100).length),backgroundColor:C.r1b,borderColor:C.r1,borderWidth:1.5},
+    {label:'R2 SL<100%',data:MESES.map(m=>RAW.filter(d=>d.mes===m&&d.numero_de_ruta===2&&d.service_level_ruta<100).length),backgroundColor:C.r2b,borderColor:C.r2,borderWidth:1.5}
+  ]},options:{...CD,responsive:true}});
+
+// SL table
+const slRows = RAW.filter(d=>d.service_level_ruta<100).sort((a,b)=>a.service_level_ruta-b.service_level_ruta);
+document.getElementById('slTableBody').innerHTML = slRows.map(d=>{
+  const mc = {Abril:'abril',Mayo:'mayo',Junio:'junio'}[d.mes];
+  return `<tr>
+    <td><span class="mes-badge ${mc}">${d.mes}</span></td>
+    <td style="font-family:'IBM Plex Mono',monospace;font-size:11px">${d.id_clouder}</td>
+    <td><span class="badge-num ${d.numero_de_ruta===1?'r1':'r2'}">${d.numero_de_ruta}</span></td>
+    <td style="font-weight:600">${d.cantidad_pedidos}</td>
+    <td><div class="sl-bar"><div class="sl-bar-bg"><div class="sl-bar-fill warn" style="width:${d.service_level_ruta}%"></div></div><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--warn);min-width:44px;text-align:right">${d.service_level_ruta.toFixed(1)}%</span></div></td>
+    <td>${d.kilometros_ruta} km</td>
+    <td>${d.cantidad_collects_warecloud}</td>
+  </tr>`;
+}).join('');
+
+// --- DETAIL TABLE ---
+let sortKey='cantidad_pedidos', sortAsc=false;
+function renderTable(data){
+  const tbody=document.getElementById('cloudTableBody');
+  tbody.innerHTML=data.map(d=>{
+    const mc={Abril:'abril',Mayo:'mayo',Junio:'junio'}[d.mes];
+    const slW=d.service_level_ruta<100;
+    return `<tr>
+      <td><span class="mes-badge ${mc}">${d.mes}</span></td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:11px">${d.id_clouder}</td>
+      <td><span class="badge-num ${d.numero_de_ruta===1?'r1':'r2'}">${d.numero_de_ruta}</span></td>
+      <td style="font-weight:600">${d.cantidad_pedidos}</td>
+      <td><div class="sl-bar"><div class="sl-bar-bg"><div class="sl-bar-fill ${slW?'warn':''}" style="width:${d.service_level_ruta}%"></div></div><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;min-width:44px;text-align:right;${slW?'color:var(--warn)':''}">${d.service_level_ruta.toFixed(1)}%</span></div></td>
+      <td>${d.kilometros_ruta} km</td>
+      <td>${d.cantidad_collects_warecloud}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('rowCount').textContent=`${data.length} rutas`;
+}
+function getFiltered(){
+  const q=document.getElementById('cloudSearch').value.toLowerCase();
+  const mf=document.getElementById('mesFilter').value;
+  const rf=document.getElementById('rutaFilter').value;
+  const sf=document.getElementById('slFilter').value;
+  return RAW.filter(d=>{
+    if(q&&!d.id_clouder.includes(q))return false;
+    if(mf!=='all'&&d.mes!==mf)return false;
+    if(rf!=='all'&&d.numero_de_ruta!==parseInt(rf))return false;
+    if(sf==='100'&&d.service_level_ruta!==100)return false;
+    if(sf==='less'&&d.service_level_ruta>=100)return false;
+    return true;
+  });
+}
+function filterTable(){
+  const mesOrder={Abril:0,Mayo:1,Junio:2};
+  const sorted=getFiltered().sort((a,b)=>{
+    if(sortKey==='mes')return sortAsc?mesOrder[a.mes]-mesOrder[b.mes]:mesOrder[b.mes]-mesOrder[a.mes];
+    if(sortKey==='id_clouder')return sortAsc?a.id_clouder.localeCompare(b.id_clouder):b.id_clouder.localeCompare(a.id_clouder);
+    return sortAsc?a[sortKey]-b[sortKey]:b[sortKey]-a[sortKey];
+  });
+  renderTable(sorted);
+}
+function sortTable(k){if(sortKey===k)sortAsc=!sortAsc;else{sortKey=k;sortAsc=false;}filterTable();}
+filterTable();
+
+// TAB SWITCH
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
